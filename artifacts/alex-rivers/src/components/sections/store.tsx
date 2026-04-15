@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, BookOpen, Clock, Users, Star, Zap, Package, ArrowUpRight, CheckCircle } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 
-const courses = [
+const defaultCourses = [
   {
     id: "course-ship-it",
     title: "Ship It: Launch a Web App in 7 Days",
@@ -74,7 +74,7 @@ const courses = [
   },
 ];
 
-const merch = [
+const defaultMerch = [
   {
     id: "merch-tee",
     title: '"Ship It" Heavyweight Tee',
@@ -332,7 +332,53 @@ function MerchCard({ item, index }: { item: (typeof merch)[0]; index: number }) 
 
 export function Store() {
   const [activeTab, setActiveTab] = useState<Tab>("Courses");
+  const [courses, setCourses] = useState(defaultCourses as typeof defaultCourses);
+  const [merch, setMerch] = useState(defaultMerch as typeof defaultMerch);
   const { addItem } = useCart();
+
+  useEffect(() => {
+    fetch("/api/products")
+      .then(r => r.json())
+      .then(data => {
+        if (!data.data) return;
+        const rows = data.data as any[];
+        const fetchedCourses = rows
+          .filter(r => r.type === "course")
+          .map(r => ({
+            id: r.id,
+            title: r.title,
+            description: r.description,
+            price: r.price,
+            originalPrice: r.original_price,
+            tags: r.tags ?? [],
+            duration: r.duration ?? "",
+            students: r.students ?? "",
+            rating: r.rating ?? 0,
+            reviews: r.reviews ?? 0,
+            level: r.level ?? "",
+            gradient: r.gradient ?? "from-blue-500/30 via-cyan-500/20 to-teal-500/30",
+            accent: r.accent ?? "text-cyan-400",
+            badge: r.badge ?? null,
+            includes: r.includes ?? [],
+          }));
+        const fetchedMerch = rows
+          .filter(r => r.type === "merch")
+          .map(r => ({
+            id: r.id,
+            title: r.title,
+            description: r.description,
+            price: r.price,
+            tags: r.tags ?? [],
+            gradient: r.gradient ?? "from-slate-700/50 to-slate-600/50",
+            accent: r.accent ?? "text-gray-300",
+            badge: r.badge ?? null,
+            options: r.options ?? ["One Size"],
+          }));
+        if (fetchedCourses.length > 0) setCourses(fetchedCourses as any);
+        if (fetchedMerch.length > 0) setMerch(fetchedMerch as any);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleBundle = () => {
     courses.forEach(course => {
