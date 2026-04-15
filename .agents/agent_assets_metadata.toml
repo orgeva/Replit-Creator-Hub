@@ -1,0 +1,38 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "R5V9NdESqrC2xOgh_5WIT"
+uri = "file://artifacts/alex-rivers/src/assets/images/avatar.png"
+type = "image"
+title = "Stylized avatar of creative technologist"
+
+[[generated]]
+id = "RbcXDtmEc7GfK2nd9pauO"
+uri = "file://artifacts/alex-rivers/src/assets/images/project-signalboard.png"
+type = "image"
+title = "Dashboard app design UI mock"
+
+[[generated]]
+id = "m-RKayd-ZStYrJUbLlZBc"
+uri = "file://artifacts/alex-rivers/src/assets/images/project-pixellab.png"
+type = "image"
+title = "Landing page system design mock"
+
+[[generated]]
+id = "HFwg31xQmFUsSJF-OXoD1"
+uri = "file://artifacts/alex-rivers/src/assets/images/project-flownotes.png"
+type = "image"
+title = "Lightweight note taking app UI"
+
+[[generated]]
+id = "xL5yhVy3z7WuF_vahrAz9"
+uri = "file://artifacts/alex-rivers/src/assets/images/project-launchpad.png"
+type = "image"
+title = "Notion template system UI"
+
+[[generated]]
+id = "tgCpDEapUYgGxZUAOhwqe"
+uri = "file://artifacts/alex-rivers/src/assets/images/project-typespark.png"
+type = "image"
+title = "Generative typography playground UI"
