@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, BookOpen, Clock, Users, Star, Zap, Package, ArrowUpRight, CheckCircle } from "lucide-react";
+import { useCart } from "@/context/cart-context";
 
 const courses = [
   {
+    id: "course-ship-it",
     title: "Ship It: Launch a Web App in 7 Days",
     description: "The exact process I use to take an idea from zero to deployed product. Covers ideation, design sprints, React + Vite, and launch strategy. No fluff, no theory — just the repeatable system.",
     price: 97,
@@ -20,6 +22,7 @@ const courses = [
     includes: ["42 video lessons", "Source code & templates", "Private community access", "Lifetime updates"],
   },
   {
+    id: "course-design-systems",
     title: "Design Systems for One-Person Studios",
     description: "Build a scalable design system in Figma that actually works for solo creators. Learn component architecture, token structure, and how to hand off to code without losing your mind.",
     price: 79,
@@ -36,6 +39,7 @@ const courses = [
     includes: ["35 video lessons", "Figma source file", "Component library kit", "Q&A office hours"],
   },
   {
+    id: "course-creator-economics",
     title: "Creator Economics: Monetize What You Know",
     description: "The business side of building in public. How to price your work, sell digital products, grow an email list, and build recurring revenue — without becoming a full-time marketer.",
     price: 67,
@@ -52,6 +56,7 @@ const courses = [
     includes: ["28 video lessons", "Revenue calculator spreadsheet", "Email swipe files", "Pricing workshop"],
   },
   {
+    id: "course-interaction-design",
     title: "Interaction Design: Motion That Means Something",
     description: "Stop adding animations for the sake of it. This course teaches you how to use Framer Motion to create interactions that guide, delight, and communicate — not just impress.",
     price: 89,
@@ -71,6 +76,7 @@ const courses = [
 
 const merch = [
   {
+    id: "merch-tee",
     title: '"Ship It" Heavyweight Tee',
     description: "Wear your bias for action. 100% organic cotton, oversized fit. The phrase that changed how I work, on a shirt you'll actually reach for.",
     price: 38,
@@ -79,9 +85,9 @@ const merch = [
     accent: "text-cyan-400",
     badge: "Fan Favorite",
     options: ["S", "M", "L", "XL", "2XL"],
-    type: "Tee",
   },
   {
+    id: "merch-stickers",
     title: "Creative Stack Sticker Pack",
     description: "12 die-cut vinyl stickers featuring tools, memes, and mantras from the Alex Rivers universe. Weatherproof, laptop-safe, and slightly cursed.",
     price: 14,
@@ -90,9 +96,9 @@ const merch = [
     accent: "text-violet-400",
     badge: null,
     options: ["One Size"],
-    type: "Stickers",
   },
   {
+    id: "merch-mug",
     title: "The Maker Mug",
     description: "A 15oz ceramic mug that says what we're all thinking. Dishwasher-safe. Perfect for early mornings when the idea hits and the coffee hasn't.",
     price: 22,
@@ -101,9 +107,9 @@ const merch = [
     accent: "text-amber-400",
     badge: "Low Stock",
     options: ["White", "Black"],
-    type: "Mug",
   },
   {
+    id: "merch-notebook",
     title: '"Build in Public" Notebook',
     description: "140 pages of blank canvas for shipping the thing in your head. Lay-flat binding, dot grid interior, and a back-cover manifesto by Alex.",
     price: 29,
@@ -112,9 +118,9 @@ const merch = [
     accent: "text-teal-400",
     badge: null,
     options: ["A5", "A4"],
-    type: "Notebook",
   },
   {
+    id: "merch-hoodie",
     title: "Studio Hoodie — Zip-Up",
     description: "The uniform. Midweight fleece, minimal branding, just an 'AR.' logo on the chest. Available in charcoal and navy. Ships worldwide.",
     price: 72,
@@ -123,9 +129,9 @@ const merch = [
     accent: "text-blue-400",
     badge: "New Drop",
     options: ["S", "M", "L", "XL"],
-    type: "Hoodie",
   },
   {
+    id: "merch-deskmat",
     title: "Desk Mat — Minimal Edition",
     description: "900×400mm extended desk mat with a textured surface optimized for mice and keyboards. A clean slate for a cluttered mind.",
     price: 44,
@@ -134,7 +140,6 @@ const merch = [
     accent: "text-gray-300",
     badge: null,
     options: ["Standard"],
-    type: "Desk Mat",
   },
 ];
 
@@ -142,11 +147,20 @@ const tabs = ["Courses", "Merchandise"] as const;
 type Tab = (typeof tabs)[number];
 
 function CourseCard({ course, index }: { course: (typeof courses)[0]; index: number }) {
-  const [added, setAdded] = useState(false);
+  const { addItem, items } = useCart();
+  const inCart = items.some(i => i.id === course.id);
 
   const handleEnroll = () => {
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    addItem({
+      id: course.id,
+      type: "course",
+      title: course.title,
+      price: course.price,
+      originalPrice: course.originalPrice,
+      gradient: course.gradient,
+      accent: course.accent,
+      tags: course.tags,
+    });
   };
 
   return (
@@ -207,12 +221,12 @@ function CourseCard({ course, index }: { course: (typeof courses)[0]; index: num
               whileTap={{ scale: 0.95 }}
               onClick={handleEnroll}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
-                added
+                inCart
                   ? "bg-green-500/20 border border-green-500/40 text-green-400"
                   : "bg-primary/20 border border-primary/40 text-primary hover:bg-primary hover:text-black"
               }`}
             >
-              {added ? <><CheckCircle className="w-4 h-4" /> Added!</> : <><Zap className="w-4 h-4" /> Enroll</>}
+              {inCart ? <><CheckCircle className="w-4 h-4" /> In cart</> : <><Zap className="w-4 h-4" /> Enroll</>}
             </motion.button>
           </div>
         </div>
@@ -222,12 +236,23 @@ function CourseCard({ course, index }: { course: (typeof courses)[0]; index: num
 }
 
 function MerchCard({ item, index }: { item: (typeof merch)[0]; index: number }) {
+  const { addItem, items } = useCart();
   const [selectedOption, setSelectedOption] = useState(item.options[0]);
-  const [added, setAdded] = useState(false);
+
+  const cartKey = `${item.id}-${selectedOption}`;
+  const inCart = items.some(i => i.id === item.id && i.option === selectedOption);
 
   const handleAdd = () => {
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    addItem({
+      id: item.id,
+      type: "merch",
+      title: item.title,
+      price: item.price,
+      option: selectedOption,
+      gradient: item.gradient,
+      accent: item.accent,
+      tags: item.tags,
+    });
   };
 
   return (
@@ -266,9 +291,7 @@ function MerchCard({ item, index }: { item: (typeof merch)[0]; index: number }) 
 
           {item.options.length > 1 && (
             <div className="mb-4">
-              <p className="text-xs text-gray-500 mb-2 font-mono uppercase tracking-wide">
-                {item.type === "Tee" || item.type === "Hoodie" ? "Size" : "Option"}
-              </p>
+              <p className="text-xs text-gray-500 mb-2 font-mono uppercase tracking-wide">Option</p>
               <div className="flex flex-wrap gap-2">
                 {item.options.map(opt => (
                   <button
@@ -293,12 +316,12 @@ function MerchCard({ item, index }: { item: (typeof merch)[0]; index: number }) 
               whileTap={{ scale: 0.95 }}
               onClick={handleAdd}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
-                added
+                inCart
                   ? "bg-green-500/20 border border-green-500/40 text-green-400"
                   : "bg-white/10 border border-white/15 text-white hover:bg-white/15 hover:border-white/30"
               }`}
             >
-              {added ? <><CheckCircle className="w-4 h-4" /> Added!</> : <><ShoppingCart className="w-4 h-4" /> Add to Cart</>}
+              {inCart ? <><CheckCircle className="w-4 h-4" /> In cart</> : <><ShoppingCart className="w-4 h-4" /> Add to cart</>}
             </motion.button>
           </div>
         </div>
@@ -309,6 +332,22 @@ function MerchCard({ item, index }: { item: (typeof merch)[0]; index: number }) 
 
 export function Store() {
   const [activeTab, setActiveTab] = useState<Tab>("Courses");
+  const { addItem } = useCart();
+
+  const handleBundle = () => {
+    courses.forEach(course => {
+      addItem({
+        id: course.id,
+        type: "course",
+        title: course.title,
+        price: Math.round(course.price * 0.7),
+        originalPrice: course.price,
+        gradient: course.gradient,
+        accent: course.accent,
+        tags: course.tags,
+      });
+    });
+  };
 
   return (
     <section id="store" className="py-24 relative z-10">
@@ -327,7 +366,7 @@ export function Store() {
             </div>
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Store</span>
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold mb-4">Learn & gear up</h2>
+          <h2 className="text-3xl md:text-5xl font-bold mb-4">Learn &amp; gear up</h2>
           <p className="text-muted-foreground text-lg max-w-2xl">
             Everything I've packaged up so you can learn faster, ship better, and look good doing it.
           </p>
@@ -365,10 +404,10 @@ export function Store() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25 }}
-              className="grid md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-6"
+              className="grid md:grid-cols-2 xl:grid-cols-4 gap-6"
             >
               {courses.map((course, i) => (
-                <CourseCard key={course.title} course={course} index={i} />
+                <CourseCard key={course.id} course={course} index={i} />
               ))}
             </motion.div>
           )}
@@ -383,7 +422,7 @@ export function Store() {
               className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
             >
               {merch.map((item, i) => (
-                <MerchCard key={item.title} item={item} index={i} />
+                <MerchCard key={item.id} item={item} index={i} />
               ))}
             </motion.div>
           )}
@@ -396,12 +435,13 @@ export function Store() {
           className="mt-16 p-8 rounded-3xl bg-gradient-to-r from-primary/10 via-purple-500/10 to-lime-500/10 border border-white/10 backdrop-blur-sm flex flex-col md:flex-row items-center justify-between gap-6"
         >
           <div>
-            <h3 className="text-xl font-bold mb-1">Bundle & save 30%</h3>
+            <h3 className="text-xl font-bold mb-1">Bundle &amp; save 30%</h3>
             <p className="text-muted-foreground text-sm">Get all 4 courses together and save over $100. One purchase, everything unlocked forever.</p>
           </div>
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
+            onClick={handleBundle}
             className="shrink-0 px-8 py-3.5 bg-primary text-black font-bold rounded-xl hover:brightness-110 transition-all duration-200 flex items-center gap-2"
           >
             <Zap className="w-4 h-4" />

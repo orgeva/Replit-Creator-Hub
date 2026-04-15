@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link } from "wouter";
 import { motion } from "framer-motion";
+import { ShoppingCart } from "lucide-react";
+import { useCart } from "@/context/cart-context";
 
 const navItems = [
   { name: "About", href: "#about" },
@@ -14,6 +15,7 @@ const navItems = [
 export function Navbar() {
   const [activeSection, setActiveSection] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const { openCart, itemCount } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -82,9 +84,23 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="md:hidden">
-           {/* Mobile menu could go here, keeping simple for now */}
-        </div>
+        <button
+          onClick={openCart}
+          className="relative w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 flex items-center justify-center transition-all duration-200"
+          aria-label="Open cart"
+        >
+          <ShoppingCart className="w-4 h-4 text-gray-300" />
+          {itemCount > 0 && (
+            <motion.span
+              key={itemCount}
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary text-black text-xs font-bold flex items-center justify-center"
+            >
+              {itemCount > 9 ? "9+" : itemCount}
+            </motion.span>
+          )}
+        </button>
       </div>
     </motion.header>
   );
