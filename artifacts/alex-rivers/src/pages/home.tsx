@@ -4,6 +4,7 @@ import { About } from "@/components/sections/about";
 import { Projects } from "@/components/sections/projects";
 import { ContentHub } from "@/components/sections/content-hub";
 import { ToolsStack } from "@/components/sections/tools-stack";
+import { Store } from "@/components/sections/store";
 import { Newsletter } from "@/components/sections/newsletter";
 import { Contact } from "@/components/sections/contact";
 
@@ -17,6 +18,7 @@ export default function Home() {
         <Projects />
         <ContentHub />
         <ToolsStack />
+        <Store />
         <Newsletter />
         <Contact />
       </main>
