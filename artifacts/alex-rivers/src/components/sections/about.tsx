@@ -60,9 +60,17 @@ export function About() {
             {stats.map((stat, i) => (
               <div 
                 key={i} 
-                className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:bg-white/10 hover:border-white/20 transition-colors backdrop-blur-sm flex flex-col justify-center min-h-[160px]"
+                className={`border rounded-3xl p-6 transition-colors backdrop-blur-sm flex flex-col justify-center min-h-[160px] ${
+                  i === 2
+                    ? "bg-red-600/20 border-red-500/40 hover:bg-red-600/30 hover:border-red-500/60"
+                    : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20"
+                }`}
               >
-                <p className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-500 mb-2 font-mono">
+                <p className={`text-4xl md:text-5xl font-bold text-transparent bg-clip-text mb-2 font-mono ${
+                  i === 2
+                    ? "bg-gradient-to-br from-red-300 to-red-600"
+                    : "bg-gradient-to-br from-white to-gray-500"
+                }`}>
                   {stat.value}
                 </p>
                 <p className="text-sm text-muted-foreground font-medium leading-snug">

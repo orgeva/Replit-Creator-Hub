@@ -9,7 +9,7 @@ import imgTypespark from "@/assets/images/project-typespark.png";
 const projects = [
   {
     title: "Signalboard",
-    description: "A dashboard for creators to track content performance across platforms.",
+    description: "AAAA dashboard for creators to track content performance across platforms.",
     tags: ["Web App", "Analytics"],
     image: imgSignalboard,
     color: "from-blue-500/20 to-purple-500/20"
